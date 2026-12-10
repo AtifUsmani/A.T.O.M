@@ -856,7 +856,7 @@ def geocode_city(city: str) -> dict:
 @tool
 def convert_currency(amount: float, from_currency: str, to_currency: str) -> dict:
     """
-    Convert currency using exchangerate.host with retries and fallback.
+    Convert currency using ECB reference rates with retries and fallback.
 
     Returns
     -------
@@ -900,7 +900,7 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> dic
 
     # Primary endpoint
     convert_url = (
-        f"https://api.exchangerate.host/convert"
+        f"https://allratestoday.com/api/compat/exchangerate-host/convert"
         f"?from={from_currency}&to={to_currency}&amount={amount}"
     )
 
@@ -936,12 +936,13 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> dic
     # If /convert fails, fallback to /latest
     try:
         latest = requests.get(
-            "https://api.exchangerate.host/latest", timeout=8
+            "https://allratestoday.com/api/compat/exchangerate-host/latest", timeout=8
         )
         latest.raise_for_status()
         data = latest.json()
 
         rates = data.get("rates", {})
+        rates.setdefault("EUR", 1.0)  # base currency, not listed in the table
         if not rates or from_currency not in rates or to_currency not in rates:
             raise Exception("Rates unavailable")
 
